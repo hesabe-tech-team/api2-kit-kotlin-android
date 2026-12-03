@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The SDK reads the session and asks for the outcome over HTTPS. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+</manifest>
