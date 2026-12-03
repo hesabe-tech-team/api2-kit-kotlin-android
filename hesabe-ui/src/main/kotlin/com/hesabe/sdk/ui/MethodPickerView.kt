@@ -93,9 +93,12 @@ internal class MethodPickerView(
                 name,
                 LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
 
-            // U+203A. It is mirrored by hand, because the glyph is not one that the
-            // platform mirrors in a right-to-left layout.
+            // U+203A. Android mirrors this glyph when the paragraph runs right to left,
+            // and a paragraph with no letters takes its direction from the layout. The
+            // text direction is pinned, and the glyph is turned by hand, so the chevron
+            // points the right way on every release.
             chevron.text = "›"
+            chevron.textDirection = View.TEXT_DIRECTION_LTR
             chevron.textSize = 24f
             chevron.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             content.addView(chevron)
