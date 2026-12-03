@@ -2,6 +2,7 @@ package com.hesabe.sdk
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -68,6 +69,61 @@ class AndroidTests {
         val urls = ReturnURLs("https://example.com")
         assertTrue(urls.matches("https://example.com/?data=9e5a#top"))
         assertTrue(urls.matches("HTTPS://example.com"))
+    }
+
+    @Test
+    fun testReturnURLsTakeAnAppsOwnScheme() {
+        val plain = ReturnURLs("myapp:return")
+        assertTrue(plain.matches("myapp:return?data=9e5a"))
+        assertTrue(plain.matches("MyApp:return/"))
+        assertFalse(plain.matches("myapp:returning"))
+        assertFalse(plain.matches("myapp://return"))
+        assertFalse(plain.matches("otherapp:return"))
+
+        val withHost = ReturnURLs("myapp://checkout/done")
+        assertTrue(withHost.matches("myapp://CHECKOUT/done/?data=9e5a"))
+        assertFalse(withHost.matches("myapp://checkout/other"))
+        assertFalse(withHost.matches("myapp:checkout/done"))
+    }
+
+    @Test
+    fun testReturnURLsCompareTheDecodedPath() {
+        val encoded = ReturnURLs("https://example.com/hesabe/return%20page")
+        assertTrue(encoded.matches("https://example.com/hesabe/return page"))
+        assertTrue(encoded.matches("https://example.com/hesabe/return%20page/?data=9e5a"))
+        assertFalse(encoded.matches("https://example.com/hesabe/return+page"))
+
+        val arabic = ReturnURLs("https://example.com/دفع")
+        assertTrue(arabic.matches("https://example.com/%D8%AF%D9%81%D8%B9"))
+        assertTrue(arabic.matches("https://example.com/%d8%af%d9%81%d8%b9/"))
+
+        // A percent sign that starts no escape is part of the path.
+        assertTrue(ReturnURLs("https://example.com/100%").matches("https://example.com/100%25"))
+    }
+
+    @Test
+    fun testReturnURLsCompareSchemeHostAndPort() {
+        val urls = ReturnURLs("https://Example.com:8443/hesabe/return/")
+        assertTrue(urls.matches("HTTPS://EXAMPLE.COM:8443/hesabe/return"))
+        assertTrue(urls.matches("https://user@example.com:8443/hesabe/return?data=9e5a"))
+        assertFalse(urls.matches("https://example.com/hesabe/return"))
+        assertFalse(urls.matches("https://example.com:443/hesabe/return"))
+        assertFalse(urls.matches("http://example.com:8443/hesabe/return"))
+        assertFalse(urls.matches("https://example.com:8443/Hesabe/return"))
+        assertFalse(urls.matches("https://example.com:port/hesabe/return"))
+    }
+
+    @Test
+    fun testReturnURLsRefuseALookAlikeHost() {
+        val urls = ReturnURLs("https://example.com/hesabe/return")
+        assertFalse(urls.matches("https://example.com.evil.test/hesabe/return"))
+        assertFalse(urls.matches("https://example.com@evil.test/hesabe/return"))
+        assertFalse(urls.matches("https://evil.test/example.com/hesabe/return"))
+        assertFalse(urls.matches("https://evil.test\\@example.com/hesabe/return"))
+        assertFalse(urls.matches("https://evil.test?https://example.com/hesabe/return"))
+        assertFalse(urls.matches("https://evil.test#@example.com/hesabe/return"))
+        // A Cyrillic "а" in the host.
+        assertFalse(urls.matches("https://exаmple.com/hesabe/return"))
     }
 
     // MARK: - Pending payments
