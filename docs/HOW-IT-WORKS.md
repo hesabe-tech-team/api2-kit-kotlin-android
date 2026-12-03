@@ -367,6 +367,8 @@ Under `hesabe/src/main/kotlin/com/hesabe/sdk/` and
   System WebView without profiles, American Express, a declined card, a banking app
   taking over from KNET's page, an HTTP error on the first page, rotation with a payment
   open, and a screen reader.
-- Not run: Google Pay on Hesabe's Indirect Method page inside the SDK's web view.
+- Google Pay on Hesabe's Indirect Method page was tapped once in the sheet, on the same
+  emulator, which has no Google account. Google's sign-in page opened in place of
+  Hesabe's page, and Cancel returned `Canceled`. No Google Pay payment has been made.
 - JitPack has not built this repository. It builds a tag the first time an app asks for
   it.

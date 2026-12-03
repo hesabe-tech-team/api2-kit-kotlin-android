@@ -379,6 +379,11 @@ chooses among every method enabled on your account.
 checkout.present(session)
 ```
 
+The page is Hesabe's own and lists what the account has. Google Pay on that page is not
+supported in this version of the SDK: tapped in the sheet on the sandbox in December
+2026, it opened Google's sign-in page in place of Hesabe's page. Cancel closes the sheet,
+and nothing is charged.
+
 ### Offer to save the card during a payment
 
 Saved cards belong to a Hesabe customer, and every call that touches them needs your

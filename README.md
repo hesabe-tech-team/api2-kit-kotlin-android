@@ -181,7 +181,8 @@ checkout.launch(
 A payment method is Hesabe's payment type id: `PaymentMethod.knet` is 1,
 `PaymentMethod.card` is 2, `PaymentMethod.amex` is 7. Any other id works as
 `PaymentMethod(18)`. Apple Pay, types 9 to 14, and Google Pay, type 16, are not part of
-this version of the Android SDK: the method list never offers them.
+this version of the Android SDK: the method list never offers them, and Google Pay on
+Hesabe's hosted page does not complete in the sheet.
 
 Hesabe has one card type per card gateway: 2 is Visa and Mastercard through MPGS, and 5
 is the same cards through CyberSource. Which one an account has is Hesabe's setting, so
