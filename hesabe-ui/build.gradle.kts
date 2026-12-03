@@ -13,6 +13,12 @@ android {
 
     defaultConfig {
         minSdk = 24
+        // What an app must compile against: the sheet's manifest entry names
+        // configuration changes that exist from API 34. Without this line the floor
+        // would be this module's own compileSdk.
+        aarMetadata {
+            minCompileSdk = 34
+        }
     }
 
     compileOptions {

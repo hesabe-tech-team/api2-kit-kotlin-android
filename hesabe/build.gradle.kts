@@ -15,6 +15,11 @@ android {
         // Android 7.0. The web view callbacks the SDK relies on, which carry the request
         // and say whether it is a redirect, start at this level.
         minSdk = 24
+        // The core uses no API newer than its minSdk, so an app may compile against any
+        // level. Without this line the floor would be this module's own compileSdk.
+        aarMetadata {
+            minCompileSdk = 24
+        }
     }
 
     compileOptions {
