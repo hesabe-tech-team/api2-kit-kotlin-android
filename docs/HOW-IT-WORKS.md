@@ -233,8 +233,9 @@ keep is in the web view's store, and the SDK removes it:
 - On a System WebView without profiles, the payment shares your app's web view store.
   When the payment ends, the SDK deletes the storage of the pages the payment went
   through and expires those pages' cookies that were set for the whole site (`Path=/`).
-  A cookie set for a narrower path, a cookie set by a frame of another site and the
-  shared cache stay. When Android ends the app with the page open, nothing is removed.
+  A cookie set for a narrower path, the cookies and storage of a frame from another
+  site, and the shared cache stay. When Android ends the app with the page open, nothing
+  is removed.
 
 The logos are public images, fetched with the platform's own HTTP client and kept in
 memory while the app runs.

@@ -19,8 +19,8 @@ import androidx.webkit.WebViewFeature
  *
  * A System WebView too old to have profiles shares the app's store. There the SDK deletes
  * the storage of the pages the payment went through and expires their cookies that were
- * set for `Path=/`. A cookie set for a narrower path, a cookie set by a frame of another
- * site and the shared cache stay.
+ * set for `Path=/`. A cookie set for a narrower path, the cookies and storage of a frame
+ * from another site, and the shared cache stay.
  */
 internal class PaymentWebData private constructor(private val hasOwnProfile: Boolean) {
     /** The pages the payment went through, for the store that is shared. */
