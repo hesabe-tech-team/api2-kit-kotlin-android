@@ -20,3 +20,5 @@ rootProject.name = "hesabe-android"
 include(":hesabe")
 // The SDK: the checkout sheet. It includes `hesabe`.
 include(":hesabe-ui")
+// The demo app. It is not published.
+include(":demo")
