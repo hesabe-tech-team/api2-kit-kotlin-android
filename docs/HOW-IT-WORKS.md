@@ -314,7 +314,7 @@ As run on the sandbox in December 2026:
 | Call | Who makes it | Answer |
 |---|---|---|
 | `POST checkout` | Your server | The session's `token` and `response.data`. |
-| `GET api/checkout-details?data=<data>` | The SDK | The session's token, amount, currency and enabled payment types. HTTP 400 for a session that is malformed, already used or from the other environment. |
+| `GET api/checkout-details?data=<data>` | The SDK | The session's token, amount, currency and enabled payment types. HTTP 400 "Failed to decrypt data parameter" for 192 hex characters that are not a session. HTTP 404 "Checkout session not found or already processed" for a session that was paid. |
 | `GET payment?data=<data>` | The SDK | Hesabe's page with every method. |
 | `GET payment?data=<data>&paymentType=1` | The SDK | A redirect straight to KNET. |
 | `GET pay/webview?data=<data>&locale=en` | The SDK | The embedded card form. HTTP 403 to anything but an in-app web view. |
@@ -374,30 +374,55 @@ Under `hesabe/src/main/kotlin/com/hesabe/sdk/` and
 ## What has been run
 
 - Every Hesabe call above was run against the sandbox in December 2026.
-- The two modules and the demo app are compiled, and the `hesabe` module unit tested (31
-  tests), by GitHub Actions on every push. The same run publishes the two modules to a
-  local Maven repository with the command in `jitpack.yml`.
-- The demo was driven by a script on an Android emulator (Android 17, API 37, System
-  WebView 145) against the sandbox on 3 December 2026: a KNET payment, a card payment
-  through 3-D Secure in the card form, a payment that saves the card, a card saved
-  without a charge, a charge on that saved card, removing a card, a payment cancelled
-  with Cancel and one with the system Back button, the method list, and the Indirect
-  Method page with a KNET payment made from it. The screenshots in these guides are from
-  that run.
-- On the same emulator and day: the sheet in Arabic and in dark mode, "Try again" after
-  the connection was turned off and on again, and a KNET payment whose app process was
-  ended while its page was open, which the sheet reported as `Unconfirmed` on return.
-- A cookie and a storage entry written by one payment's pages were looked for in the
-  next payment's web view, and were not there.
-- The two modules, published to a local Maven repository, were built into a separate app
-  that compiles against API 34 with Kotlin 2.2.10. Its debug build and its release build
-  minified with R8 each opened the method list and KNET's page and returned `Canceled`.
+- The two modules and the demo app are compiled, and both modules unit tested (37 tests
+  in `hesabe`, 7 in `hesabe-ui`), by GitHub Actions on every push. The same run publishes
+  the two modules to a local Maven repository with the command in `jitpack.yml`.
+- The demo built from commit `ade35cf` was driven by a script on an Android emulator
+  (Android 17, API 37, System WebView 145) against the sandbox on 3 December 2026. Each
+  run ended on the demo's result screen, which shows what the SDK reported beside what
+  the demo's server stand-in read from Hesabe:
+
+  | Run | What the SDK reported | What the server read from Hesabe |
+  |---|---|---|
+  | KNET from the method list | `Paid`, status `SUCCESSFUL` | `SUCCESSFUL` |
+  | KNET, closed with Cancel | `Canceled` | No transaction |
+  | A card through the card form and 3-D Secure | `Paid`, status `SUCCESSFUL` | `SUCCESSFUL` |
+  | A card saved with a `0.000` session | `CardSaved`, status `AUTHORIZED` | `AUTHORIZED` |
+  | A charge on that saved card | Not involved: the server charges | `CAPTURED` |
+  | That card removed | Not involved | The customer's list of cards came back empty |
+  | A card payment that saves the card | `Paid`, status `SUCCESSFUL` | `SUCCESSFUL`, and the card was in the customer's list |
+  | The Indirect Method page, KNET chosen on it | `Paid`, status `SUCCESSFUL` | `SUCCESSFUL` |
+
+  The screenshots in these guides were taken in those runs.
+- On that build, the same day, with KNET's page shown in the sheet:
+  - The page was sent to five links a web view has no use for: an `intent:` link the
+    system cannot read, a `file:` link, a `content:` link, and an `intent:` link carrying
+    each of those two. The app kept running, the page stayed, and Cancel returned
+    `Canceled`.
+  - The page was sent to a host that does not exist. The sheet showed "Confirming your
+    payment…" and returned `Unconfirmed(NoTransaction)`, and the token stayed written
+    down.
+  - The web view's renderer process was ended. The app kept running, and the sheet
+    returned `Unconfirmed(NoTransaction)` the same way.
+  - The app's process was ended. On return the sheet came back, returned
+    `Unconfirmed(NoTransaction)`, and the payment's web view profile was gone from the
+    app's data.
+- On earlier commits of this branch, the same emulator and day, and not repeated on
+  `ade35cf`: a payment cancelled with the system Back button, the sheet in Arabic and in
+  dark mode, and "Try again" after the connection was turned off and on again. A cookie
+  and a storage entry written by one payment's pages were looked for in the next
+  payment's web view, and were not there.
+- Also on earlier commits: the two modules, published to a local Maven repository, were
+  built into a separate app that compiles against API 34 with Kotlin 2.2.10. Its debug
+  build and, with the modules of commit `9ba5fe4`, its release build minified with R8
+  each opened the method list and KNET's page and returned `Canceled`.
 - Not run: a physical device, a production account, an Android release older than 17, a
   System WebView without profiles, American Express, a declined card, a banking app
-  taking over from KNET's page, an HTTP error on the first page, rotation with a payment
+  taking over from KNET's page, a first page that fails to load, rotation with a payment
   open, and a screen reader.
-- Google Pay on Hesabe's Indirect Method page was tapped once in the sheet, on the same
-  emulator, which has no Google account. Google's sign-in page opened in place of
-  Hesabe's page, and Cancel returned `Canceled`. No Google Pay payment has been made.
+- Google Pay on Hesabe's Indirect Method page was tapped once in the sheet, on an earlier
+  commit and the same emulator, which has no Google account. Google's sign-in page opened
+  in place of Hesabe's page, and Cancel returned `Canceled`. No Google Pay payment has
+  been made.
 - JitPack has not built this repository. It builds a tag the first time an app asks for
   it.

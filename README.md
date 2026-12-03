@@ -17,23 +17,27 @@ case and its code. [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) explains what 
 at each step of a payment.
 
 Status, 3 December 2026: every Hesabe call the SDK makes was run against the sandbox.
-The two modules and the demo app are compiled, and the core module unit tested, by GitHub
-Actions. The demo as it is here was driven by a script on an Android emulator (Android
-17, API 37, System WebView 145) on 3 December 2026, against the sandbox: a KNET payment,
-a card payment through 3-D Secure in the card form, a payment that saves the card, a card
-saved without a charge, a charge on that saved card, removing a card, a payment cancelled
-with Cancel and one with the system Back button, the method list, and the Indirect Method
-page with a KNET payment made from it. Each payment ended on the result screen with the
-server's own confirmation beside the SDK's.
+The two modules and the demo app are compiled, and both modules unit tested, by GitHub
+Actions. The demo built from commit `ade35cf` was driven by a script on an Android
+emulator (Android 17, API 37, System WebView 145) on 3 December 2026, against the
+sandbox: a KNET payment from the method list, a KNET payment closed with Cancel, a card
+payment through 3-D Secure in the card form, a card saved without a charge, a charge on
+that saved card, removing the card, a card payment that saves the card, and the Indirect
+Method page with a KNET payment made from it. Each payment made in the sheet ended on
+the result screen with the server's own confirmation beside the SDK's, and the two agreed
+every time.
 
-On the same emulator and day: the sheet in Arabic and in dark mode, "Try again" with the
-connection off, and a KNET payment whose app process was ended while its page was open.
-The SDK as published to a local Maven repository was built into a separate app, compiled
-against API 34 and minified with R8, which opened the method list and KNET's page.
+On that build and day, with a payment page open: links a web view has no use for, a page
+that failed to load, the web view's process ending and the app's process ending. On
+earlier commits of this branch: the system Back button, the sheet in Arabic and in dark
+mode, "Try again" with the connection off, and the SDK as published to a local Maven
+repository, built into a separate app compiled against API 34 and minified with R8.
+[What has been run](docs/HOW-IT-WORKS.md#what-has-been-run) has each run and its result.
 
-Not run: a physical device, a production account, an Android release older than 17,
-American Express, a declined card, and a banking app taking over from KNET's page.
-JitPack has not built this repository: it builds a tag the first time an app asks for it.
+Not run: a physical device, a production account, an Android release older than 17, a
+System WebView without profiles, American Express, a declined card, and a banking app
+taking over from KNET's page. JitPack has not built this repository: it builds a tag the
+first time an app asks for it.
 
 ## What you need before starting
 
@@ -458,9 +462,10 @@ The Hesabe calls, as run on the sandbox in December 2026:
 
 ## If something goes wrong
 
-- `NotStarted(Rejected("Failed to decrypt data parameter"))`: the string is not
-  `response.data`, the session was already used, or it was created on the other
-  environment.
+- `NotStarted(Rejected("Failed to decrypt data parameter"))`: the string is not a
+  session's `response.data`.
+- `NotStarted(Rejected("Checkout session not found or already processed"))`: Hesabe's
+  answer for a session that was already paid (sandbox, December 2026). Create a new one.
 - `NotStarted(Configuration("none of the requested payment methods is enabled..."))`:
   the methods you passed are not enabled on the account. Ask Hesabe to enable them.
 - The sheet stays on your own return page: `returnURLs` does not match the `responseUrl`
