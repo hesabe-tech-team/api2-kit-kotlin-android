@@ -217,11 +217,27 @@ so the sheet goes straight to asking Hesabe and returns what it finds. A payment
 has no record of is then `Unconfirmed`, never `Canceled`, and its token stays written
 down for `recoverPayments`.
 
-The token is the only thing the SDK itself keeps on the device. The payment's web view
-has a store of its own, a web view profile named `hesabe-checkout`, which is emptied when
-the payment ends: cookies, storage and cache. Card entry does not outlive the payment,
-and your app's own web views are not touched. The logos are public images, fetched with
-the platform's own HTTP client and kept in memory while the app runs.
+So the same payment can reach the app twice: from the sheet Android brought back, and
+from a `recoverPayments` called at that launch. An app acts on a result once per token,
+and does not call `recoverPayments` while a sheet of its own is open.
+
+The token is the only thing the SDK itself keeps on the device. What the payment's pages
+keep is in the web view's store, and the SDK removes it:
+
+- On a System WebView with profiles, the payment has a store of its own, a profile named
+  `hesabe-checkout`. Its cookies, storage and cache are emptied when the payment ends,
+  and your app's own web views are not touched.
+- When Android ends the app with a payment page open, nothing empties the profile at
+  that moment. It is deleted, with its files, when the next sheet opens, and that
+  includes the sheet Android brings back for the same payment.
+- On a System WebView without profiles, the payment shares your app's web view store.
+  When the payment ends, the SDK deletes the storage of the pages the payment went
+  through and expires those pages' cookies that were set for the whole site (`Path=/`).
+  A cookie set for a narrower path, a cookie set by a frame of another site and the
+  shared cache stay. When Android ends the app with the page open, nothing is removed.
+
+The logos are public images, fetched with the platform's own HTTP client and kept in
+memory while the app runs.
 
 ## Saved cards
 
@@ -278,8 +294,10 @@ charge.
   site until it is told to accept them, and the SDK tells it to.
 - **Leave the user agent alone.** Hesabe's card form answers a browser's user agent with
   HTTP 403.
-- **Keep nothing.** The payment has its own web view profile, emptied when the payment
-  ends.
+- **Keep as little as the web view allows.** The payment has its own web view profile,
+  emptied when the payment ends and deleted at the next sheet if the app was ended first.
+  [Payments the app never saw finish](#payments-the-app-never-saw-finish) says what
+  stays on a System WebView without profiles.
 - **Inject no script.** No `addJavascriptInterface` and no `evaluateJavascript`: the SDK
   reads everything off navigations.
 - **Accept no bad certificate.** A page whose certificate the device does not trust ends

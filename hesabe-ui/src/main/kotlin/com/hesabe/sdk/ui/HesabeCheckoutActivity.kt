@@ -3,6 +3,7 @@ package com.hesabe.sdk.ui
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.Choreographer
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -75,6 +76,20 @@ internal class HesabeCheckoutActivity : ComponentActivity() {
                 onCancel?.invoke()
             }
         })
+
+        // Android can end the app with a payment page open, and then nothing emptied that
+        // page's store. It is deleted before this payment starts, and also when this
+        // sheet comes back without its page. After the first frame: the web view takes a
+        // moment to start, and the loader is on screen by then.
+        Choreographer.getInstance().postFrameCallback {
+            layout.post {
+                try {
+                    PaymentWebData.deleteStale()
+                } catch (_: RuntimeException) {
+                    // No working System WebView. The payment page reports that itself.
+                }
+            }
+        }
 
         val restoredToken = savedInstanceState?.getString(STATE_TOKEN)
         scope.launch {

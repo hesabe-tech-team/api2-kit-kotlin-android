@@ -14,9 +14,13 @@ import androidx.webkit.WebViewFeature
  *
  * An Android web view has no store that forgets by itself. So the payment page gets a
  * profile of its own, which is emptied when the payment ends, and the app's own web views
- * and their cookies are never touched. A System WebView too old to have profiles shares
- * the app's store: there the SDK removes the cookies and the storage of the pages the
- * payment visited, and nothing else.
+ * and their cookies are never touched. When Android ends the app with the page open,
+ * nothing empties the profile then: the next sheet deletes it.
+ *
+ * A System WebView too old to have profiles shares the app's store. There the SDK deletes
+ * the storage of the pages the payment went through and expires their cookies that were
+ * set for `Path=/`. A cookie set for a narrower path, a cookie set by a frame of another
+ * site and the shared cache stay.
  */
 internal class PaymentWebData private constructor(private val hasOwnProfile: Boolean) {
     /** The pages the payment went through, for the store that is shared. */
@@ -67,6 +71,22 @@ internal class PaymentWebData private constructor(private val hasOwnProfile: Boo
         private const val PROFILE = "hesabe-checkout"
 
         /**
+         * Deletes the profile an earlier process left on disk, with its cookies, storage
+         * and cache. The first sheet of a process does that. Later ones find the profile
+         * in use, and already emptied.
+         *
+         * @throws RuntimeException when the device has no working System WebView.
+         */
+        fun deleteStale() {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return
+            try {
+                ProfileStore.getInstance().deleteProfile(PROFILE)
+            } catch (_: IllegalStateException) {
+                // In use by this process.
+            }
+        }
+
+        /**
          * Gives [webView] its store. It must be called before the web view is asked to
          * do anything else.
          */
@@ -74,13 +94,7 @@ internal class PaymentWebData private constructor(private val hasOwnProfile: Boo
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
                 return PaymentWebData(hasOwnProfile = false)
             }
-            // The first payment of a process deletes the profile an earlier process left,
-            // with its files. Later ones find it in use and already emptied.
-            try {
-                ProfileStore.getInstance().deleteProfile(PROFILE)
-            } catch (_: IllegalStateException) {
-                // In use by this process.
-            }
+            deleteStale()
             ProfileStore.getInstance().getOrCreateProfile(PROFILE)
             WebViewCompat.setProfile(webView, PROFILE)
             return PaymentWebData(hasOwnProfile = true)

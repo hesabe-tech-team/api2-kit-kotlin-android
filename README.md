@@ -439,8 +439,13 @@ The Hesabe calls, as run on the sandbox in December 2026:
   retries it: Hesabe has no idempotency keys.
 - The SDK adds no JavaScript interface to its web view and runs no script of its own in
   a bank's page.
-- The payment's web view has a store of its own, emptied when the payment ends. Your
-  app's own web views and their cookies are not touched.
+- The payment's web view has a store of its own, a web view profile, emptied when the
+  payment ends. Your app's own web views and their cookies are not touched. If Android
+  ends the app with a payment page open, that store is deleted when the next sheet opens.
+- A System WebView without profiles has no such store. There the payment shares your
+  app's web view store, and the SDK removes the storage and the site-wide cookies of the
+  pages the payment went through.
+  [How it works](docs/HOW-IT-WORKS.md#payments-the-app-never-saw-finish) says what stays.
 - Amounts are shown as Hesabe reports them, never computed on the device.
 - The logos come from `hesabe-assets-ir.s3.eu-west-1.amazonaws.com`, a host other than
   the gateway. Where an app or a network allows only named hosts, the list shows the
