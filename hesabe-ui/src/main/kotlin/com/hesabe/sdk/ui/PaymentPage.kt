@@ -145,8 +145,8 @@ internal class PaymentPage(
         mainThread.removeCallbacksAndMessages(null)
         webView.stopLoading()
         (webView.parent as? ViewGroup)?.removeView(webView)
+        data.forget(webView)
         webView.destroy()
-        data.forget()
     }
 
     private fun finish(outcome: Outcome) {
