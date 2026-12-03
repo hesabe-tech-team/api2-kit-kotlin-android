@@ -11,7 +11,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
@@ -82,10 +81,6 @@ internal class PaymentPage(
 
     init {
         configure(webView.settings)
-        // Android's web view refuses cookies set from a frame of another site, and Chrome
-        // takes them. An issuer's 3-D Secure page runs in such a frame inside Hesabe's
-        // card form, so the web view is set to do what the browser it was built for does.
-        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         webView.webViewClient = Client()
         apply(Palette.of(activity))
     }

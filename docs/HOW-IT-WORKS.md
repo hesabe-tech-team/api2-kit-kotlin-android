@@ -289,9 +289,9 @@ charge.
   `window.open`. With multiple windows off, the web view loads them in the same view.
 - **Turn on what the pages need.** JavaScript and DOM storage are off in a new Android
   web view. KNET's page, Hesabe's card form and 3-D Secure pages need both.
-- **Take cookies from frames.** An issuer's 3-D Secure page runs in a frame inside
-  Hesabe's card form. An Android web view refuses cookies set from a frame of another
-  site until it is told to accept them, and the SDK tells it to.
+- **Leave the cookie rules alone.** An Android web view refuses cookies set from a
+  frame of another site. The card form's 3-D Secure frame was paid through with that
+  rule in place (sandbox, December 2026), so the SDK does not relax it.
 - **Leave the user agent alone.** Hesabe's card form answers a browser's user agent with
   HTTP 403.
 - **Keep as little as the web view allows.** The payment has its own web view profile,
