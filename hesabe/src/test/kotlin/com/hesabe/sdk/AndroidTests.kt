@@ -23,6 +23,32 @@ class AndroidTests {
     }
 
     @Test
+    fun testAnAmountSentAsANumberKeepsItsDecimals() {
+        val saved = HesabeTransaction.decode(
+            """{"status":"AUTHORIZED","amount":0.000,"token":842217,"PaymentID":100633710000018265}""")
+        assertEquals("0.000", saved.amount)
+        assertTrue(saved.isCardSaved)
+        assertEquals("842217", saved.token)
+        assertEquals("100633710000018265", saved.paymentID)
+
+        val held = HesabeTransaction.decode("""{"status":"AUTHORIZED","amount":0.250}""")
+        assertEquals("0.250", held.amount)
+        assertFalse(held.isCardSaved)
+    }
+
+    @Test
+    fun testJSONEscapesAreExactlyFourHexDigits() {
+        val backslash = '\\'
+        assertEquals(JSONValue.Text("Aé"), JSONValue.parse("\"${backslash}u0041${backslash}u00E9\""))
+        // A sign, a space, a letter past f, and three digits before the closing quote.
+        for (escape in listOf("+041", "-041", " 041", "00g1", "041")) {
+            assertThrows(escape, IllegalArgumentException::class.java) {
+                JSONValue.parse("\"${backslash}u$escape\"")
+            }
+        }
+    }
+
+    @Test
     fun testJSONIsPrintedWithSortedKeysAndPlainSlashes() {
         val record = JSONValue.parse("""{"url":"https:\/\/example.com\/a","b":[1,{"z":null,"a":true}],"a":"م\n"}""")
         assertEquals(

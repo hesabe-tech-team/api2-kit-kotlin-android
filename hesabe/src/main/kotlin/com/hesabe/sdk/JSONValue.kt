@@ -26,11 +26,15 @@ internal sealed interface JSONValue {
 
     // MARK: - Reading a value
 
-    /** The text of a string, or the digits of a whole number. Hesabe sends ids both ways. */
+    /**
+     * The text of a string, or a number as Hesabe wrote it. Hesabe sends ids as strings in
+     * some answers and as numbers in others, and an amount sent as a number keeps its
+     * decimals: `0.000` stays `0.000`.
+     */
     val textOrNull: String?
         get() = when (this) {
             is Text -> value
-            is Number -> text.takeIf { digits -> digits.all { it.isDigit() || it == '-' } }
+            is Number -> text
             else -> null
         }
 
@@ -241,9 +245,11 @@ internal sealed interface JSONValue {
                 't' -> '\t'
                 'u' -> {
                     if (position + 4 > text.length) fail("unterminated escape")
-                    val code = text.substring(position, position + 4).toIntOrNull(16) ?: fail("bad escape")
+                    // Exactly four hex digits. `toInt(16)` by itself would take a sign.
+                    val digits = text.substring(position, position + 4)
+                    if (!digits.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) fail("bad escape")
                     position += 4
-                    code.toChar()
+                    digits.toInt(16).toChar()
                 }
                 else -> fail("bad escape")
             }
