@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The window before the sheet has drawn. The sheet sets every colour it shows in
+        code, so that it can follow a change of dark mode without a new activity.
+    -->
+    <style name="HesabeCheckoutTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

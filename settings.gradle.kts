@@ -18,3 +18,5 @@ rootProject.name = "hesabe-android"
 
 // The SDK: sessions, lookups and results with no UI.
 include(":hesabe")
+// The SDK: the checkout sheet. It includes `hesabe`.
+include(":hesabe-ui")
