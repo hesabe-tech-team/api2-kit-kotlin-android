@@ -51,8 +51,14 @@ internal class PaymentPage(
         /** The customer tapped Cancel, or went back. */
         data object Canceled : Outcome
 
-        /** The page could not be loaded, or the connection dropped. */
-        data class Failed(val error: HesabeError) : Outcome
+        /**
+         * The page could not be loaded, or it stopped.
+         *
+         * @property pageWasShown true when the first page had loaded before that. From
+         *   then on the customer may have paid on it or in a banking app behind it, so
+         *   the failure is no proof that nothing happened.
+         */
+        data class Failed(val error: HesabeError, val pageWasShown: Boolean) : Outcome
     }
 
     private val webView = WebView(activity)
@@ -153,6 +159,10 @@ internal class PaymentPage(
         if (hasFinished) return
         hasFinished = true
         onOutcome(outcome)
+    }
+
+    private fun fail(error: HesabeError) {
+        finish(Outcome.Failed(error, pageWasShown = hasShownPage))
     }
 
     /** Every callback funnels through here, so they cannot disagree. */
@@ -276,13 +286,13 @@ internal class PaymentPage(
             view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse,
         ) {
             if (!request.isForMainFrame || hasShownPage || errorResponse.statusCode < 400) return
-            finish(Outcome.Failed(HesabeError.Rejected("the payment page answered HTTP ${errorResponse.statusCode}")))
+            fail(HesabeError.Rejected("the payment page answered HTTP ${errorResponse.statusCode}"))
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
             if (!request.isForMainFrame) return
             onProgress(false)
-            finish(Outcome.Failed(HesabeError.Connection(error.description?.toString() ?: "the page did not load")))
+            fail(HesabeError.Connection(error.description?.toString() ?: "the page did not load"))
         }
 
         /** A certificate the device does not trust is never accepted. */
@@ -291,12 +301,12 @@ internal class PaymentPage(
             // A picture or a script from a host with a bad certificate is left out of the
             // page. Only the page itself ends the payment.
             if (error.url == mainFrameURL) {
-                finish(Outcome.Failed(HesabeError.Connection("the payment page's certificate is not trusted")))
+                fail(HesabeError.Connection("the payment page's certificate is not trusted"))
             }
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-            finish(Outcome.Failed(HesabeError.Connection("the payment page stopped")))
+            fail(HesabeError.Connection("the payment page stopped"))
             // The sheet goes on to ask Hesabe. Without this the app would be closed.
             return true
         }

@@ -463,8 +463,9 @@ The Hesabe calls, as run on the sandbox in December 2026:
   is not `true`. On a paid session it appears once a card number is typed.
 - The card form says "This card is already saved": charge the saved card from your server.
 - Your server gets "Too Many Attempts": the saved-card calls allow 30 a minute.
-- `Unconfirmed(NoTransaction)` after the customer returned: Hesabe had not recorded the
-  payment within ten seconds. Look it up from your server.
+- `Unconfirmed(NoTransaction)` after the customer returned, or after a page of the
+  payment failed to load: Hesabe had not recorded a payment within ten seconds. Look it up
+  from your server.
 - KNET opens and nothing happens after the bank app: the bank app did not return. The
   payment is settled by Step 6 at the next launch.
 - The app stops with "attempting to register while current state is RESUMED": the

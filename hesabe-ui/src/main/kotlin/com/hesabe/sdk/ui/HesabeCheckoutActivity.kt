@@ -208,15 +208,7 @@ internal class HesabeCheckoutActivity : ComponentActivity() {
         layout.status.showLoading(request.strings.confirming)
         layout.showStatus(covering = true)
 
-        val result = when (outcome) {
-            PaymentPage.Outcome.Returned -> client.settle(token, afterReturn = true)
-            PaymentPage.Outcome.Canceled -> client.settle(token, afterReturn = false)
-            is PaymentPage.Outcome.Failed -> {
-                val settled = client.settle(token, afterReturn = false)
-                // No transaction at Hesabe means the page failed before anything was paid.
-                if (settled == PaymentResult.Canceled) PaymentResult.NotStarted(outcome.error) else settled
-            }
-        }
+        val result = settled(outcome) { afterReturn -> client.settle(token, afterReturn) }
 
         when (result) {
             is PaymentResult.Paid, is PaymentResult.CardSaved, is PaymentResult.Failed,

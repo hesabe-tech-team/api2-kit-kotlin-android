@@ -151,26 +151,34 @@ user agent, and a web view asking for desktop pages, got HTTP 403 (sandbox, Dece
 
 ## How the result is decided
 
-The flow in the web view ends in one of three ways: Hesabe navigates to a return URL, the
-customer taps Cancel or goes back, or the page fails to load. None of them says how the
-payment ended. Reaching `responseUrl` proves nothing. So in every case the SDK asks
-Hesabe, with `GET api/transaction/enquire/<token>`:
+The flow in the web view ends in one of four ways: Hesabe navigates to a return URL, the
+customer taps Cancel or goes back, the first page fails to load, or a later page fails.
+None of them says how the payment ended. Reaching `responseUrl` proves nothing. So in
+every case the SDK asks Hesabe, with `GET api/transaction/enquire/<token>`:
 
-| What Hesabe has for the token | After a return | After Cancel |
+| What Hesabe has for the token | How the flow ended | Result |
 |---|---|---|
-| An attempt with status `SUCCESSFUL` | `Paid` | `Paid` |
-| An attempt with status `AUTHORIZED` and amount `0.000` | `CardSaved` | `CardSaved` |
-| An attempt with status `FAILED`, `CANCELLED` or `DECLINED` | `Failed` | `Failed` |
-| An attempt with any other status | `Pending` | `Pending` |
-| No transaction: HTTP 404 "Transaction not found" | `Unconfirmed(NoTransaction)` | `Canceled` |
-| No answer from Hesabe | `Unconfirmed` | `Unconfirmed` |
+| An attempt with status `SUCCESSFUL` | Any way | `Paid` |
+| An attempt with status `AUTHORIZED` and amount `0.000` | Any way | `CardSaved` |
+| An attempt with status `FAILED`, `CANCELLED` or `DECLINED` | Any way | `Failed` |
+| An attempt with any other status | Any way | `Pending` |
+| No transaction: HTTP 404 "Transaction not found" | A return | `Unconfirmed(NoTransaction)` |
+| No transaction | Cancel, or the system Back button | `Canceled` |
+| No transaction | The first page never loaded | `NotStarted` |
+| No transaction | A page failed, or the web view stopped, after the first page was shown | `Unconfirmed(NoTransaction)` |
+| No answer from Hesabe | Any way | `Unconfirmed` |
 
 - After a return a transaction is expected, so the lookup is repeated for about ten
   seconds while Hesabe records it: five lookups at most, because Hesabe limits lookups.
 - After Cancel there is one lookup. A customer who paid and then tapped Cancel still gets
   `Paid`.
-- When the page failed to load and Hesabe has no transaction, the result is
-  `NotStarted`: nothing was paid.
+- When the first page never loaded there is one lookup. No transaction then means that
+  nothing was paid: `NotStarted`.
+- When a page fails after the first one was shown, or the web view's process stops, the
+  customer may already have paid on the page or in a banking app. Hesabe is asked as
+  after a return. No transaction is then `Unconfirmed(NoTransaction)`, never
+  `NotStarted`: the token stays written down, and `recoverPayments` asks again at the
+  next launch.
 - A session Hesabe has recorded several attempts for is paid if any of them is.
 
 `SUCCESSFUL`, for a paid KNET and card payment, and `AUTHORIZED` with amount `0.000`, for
@@ -324,6 +332,8 @@ Under `hesabe/src/main/kotlin/com/hesabe/sdk/` and
 | `hesabe-ui`: `HesabeCheckoutActivity.kt` | Reads the session, shows the method list, the card form or the page, settles the result. |
 | `hesabe-ui`: `MethodPickerView.kt` | The native method list. |
 | `hesabe-ui`: `PaymentPage.kt` | Hesabe's page or card form in a web view: bank app hand-off, 3-D Secure popups, return detection. |
+| `hesabe-ui`: `LinkRoute.kt` | Which links the page loads, which go to another app and which are refused. |
+| `hesabe-ui`: `Settlement.kt` | How Hesabe is asked once the page has ended, and what no transaction means then. |
 | `hesabe-ui`: `PaymentWebData.kt` | The payment's own web view store, and emptying it. |
 | `hesabe-ui`: `StatusView.kt` | What the sheet shows between pages: a loader with a line of text, the settled result, a failure with "Try again". |
 | `hesabe-ui`: `HesabeLogos.kt` | Hesabe's logo for each method, fetched once and drawn on a badge. |
