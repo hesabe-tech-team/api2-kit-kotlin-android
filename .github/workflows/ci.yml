@@ -20,7 +20,12 @@ jobs:
         run: ./gradlew :hesabe:testDebugUnitTest
       - name: Build the SDK
         run: ./gradlew :hesabe:assembleRelease :hesabe-ui:assembleRelease
-      - name: Publish the SDK to the local Maven repository
-        run: ./gradlew publishToMavenLocal
+      # The command in jitpack.yml, with the group and version JitPack would pass.
+      - name: Publish the SDK the way JitPack does
+        run: |
+          ./gradlew :hesabe:publishToMavenLocal :hesabe-ui:publishToMavenLocal -Pgroup=com.github.example.repository -Pversion=ci
+          ls ~/.m2/repository/com/github/example/repository/hesabe/ci/hesabe-ci.aar
+          ls ~/.m2/repository/com/github/example/repository/hesabe-ui/ci/hesabe-ui-ci.aar
+          grep -A1 '<artifactId>hesabe</artifactId>' ~/.m2/repository/com/github/example/repository/hesabe-ui/ci/hesabe-ui-ci.pom
       - name: Build the demo app
         run: ./gradlew :demo:assembleDebug
