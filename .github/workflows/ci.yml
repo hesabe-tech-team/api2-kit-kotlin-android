@@ -17,7 +17,7 @@ jobs:
       - name: Toolchain
         run: ./gradlew --version
       - name: Unit tests
-        run: ./gradlew :hesabe:testDebugUnitTest
+        run: ./gradlew :hesabe:testDebugUnitTest :hesabe-ui:testDebugUnitTest
       - name: Build the SDK
         run: ./gradlew :hesabe:assembleRelease :hesabe-ui:assembleRelease
       # The command in jitpack.yml, with the group and version JitPack would pass.

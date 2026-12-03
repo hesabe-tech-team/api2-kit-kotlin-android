@@ -178,7 +178,16 @@ internal class PaymentPage(
             }
         } catch (_: URISyntaxException) {
             return
+        } catch (_: RuntimeException) {
+            // The link is the page's own text, and the platform's reader throws more than
+            // it declares: a NumberFormatException for `intent:#Intent;launchFlags=zz;end`
+            // (Android 17).
+            return
         }
+        // An intent link names its own data. The device's files and other apps' content
+        // are never handed on: Android ends an app that passes a `file:` link to another
+        // one (FileUriExposedException, Android 17).
+        if (LinkRoute.of(intent.scheme) == LinkRoute.Refuse) return
         // What a browser allows a page: activities that declare themselves browsable,
         // and never a component the page picked by name.
         intent.addCategory(Intent.CATEGORY_BROWSABLE)
@@ -191,8 +200,10 @@ internal class PaymentPage(
             // No app takes the link. An intent link can name a page to show in its place.
             val fallback = intent.getStringExtra("browser_fallback_url") ?: return
             if (fallback.startsWith("https://")) webView.loadUrl(fallback)
-        } catch (_: SecurityException) {
-            // The app that takes the link does not let other apps start it.
+        } catch (_: RuntimeException) {
+            // A SecurityException when the app that takes the link does not let other
+            // apps start it. Whatever else the system throws for a page's link, the
+            // payment page stays as it is: a link never ends the app.
         }
     }
 
@@ -205,14 +216,17 @@ internal class PaymentPage(
             // site must not strand a customer who has paid.
             if (request.isForMainFrame && endIfReturn(url)) return true
 
-            val scheme = request.url.scheme?.lowercase()
-            if (scheme == "http" || scheme == "https") return false
-            // Frames keep their about:, blob: and data: documents.
-            if (scheme == null || scheme in setOf("about", "blob", "data", "javascript")) return false
-            // 3-D Secure runs in a frame inside Hesabe's card form, so a link to a banking
-            // app can come from a frame. There it has to be the customer's own tap.
-            if (request.isForMainFrame || request.hasGesture()) openOutside(url)
-            return true
+            return when (LinkRoute.of(request.url.scheme)) {
+                LinkRoute.Load -> false
+                LinkRoute.Refuse -> true
+                LinkRoute.Outside -> {
+                    // 3-D Secure runs in a frame inside Hesabe's card form, so a link to
+                    // a banking app can come from a frame. There it has to be the
+                    // customer's own tap.
+                    if (request.isForMainFrame || request.hasGesture()) openOutside(url)
+                    true
+                }
+            }
         }
 
         /**

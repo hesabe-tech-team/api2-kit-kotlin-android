@@ -59,6 +59,8 @@ dependencies {
     implementation(libs.androidx.webkit)
     // The checkout runs as one coroutine on the main thread.
     implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit)
 }
 
 publishing {

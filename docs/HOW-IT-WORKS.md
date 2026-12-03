@@ -259,7 +259,8 @@ charge.
   app with a link that is not a web address: a custom URL scheme, or Android's
   `intent://`. A web view shows an error page for those. The SDK opens them with the
   system, as a browser would: only an activity that declares itself browsable, and never
-  a component the page picked by name.
+  a component the page picked by name. A link to one of the device's files or to another
+  app's content is refused, and a link the system cannot read is ignored.
 - **Open popups in place.** Some 3-D Secure pages open with `target="_blank"` or
   `window.open`. With multiple windows off, the web view loads them in the same view.
 - **Turn on what the pages need.** JavaScript and DOM storage are off in a new Android
