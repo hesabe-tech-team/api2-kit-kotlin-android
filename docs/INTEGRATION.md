@@ -563,11 +563,25 @@ Call this once at launch, from a coroutine:
 val settled = HesabeClient(HesabeEnvironment.sandbox).recoverPayments(applicationContext)
 ```
 
-It returns the payments that have since been paid, saved or failed, each once. Show them
-as results and have your server confirm them.
+It returns the payments that have since been paid, saved or failed. Show them as results
+and have your server confirm them.
 
-When Android closes the app while the sheet is open and the customer comes back to it,
-the sheet asks Hesabe about that payment itself and returns the result as usual.
+One payment can be reported twice. When Android closes the app while the sheet is open
+and the customer comes back, Android brings the sheet back with the app. The sheet asks
+Hesabe about its payment and returns the result as usual, and a `recoverPayments` called
+at that same launch can return the same payment. So act on a result once per token, and
+leave the recovery out while a sheet of yours is open. The demo keeps the payment it gave
+to the sheet in its saved state, which outlives the app's process, and looks there first:
+
+```kotlin
+private suspend fun recover() {
+    // The checkout sheet is still open for this payment, and reports it itself.
+    if (attempt != null) return
+    val settled = HesabeClient(Config.environment).recoverPayments(getApplication<Application>())
+```
+
+A payment the sheet returned as `Unconfirmed` or `Pending` stays written down, and a
+later `recoverPayments` returns it once it is paid, saved or failed.
 
 ### Show Arabic, or your own wording
 

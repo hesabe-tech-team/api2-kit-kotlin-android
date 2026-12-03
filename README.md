@@ -326,7 +326,10 @@ val settled = HesabeClient(HesabeEnvironment.sandbox).recoverPayments(applicatio
 ```
 
 It is a suspending function, and it returns the payments that have since been paid,
-saved or failed.
+saved or failed. A payment whose sheet Android brought back with the app is returned by
+that sheet too, so act on a result once per token. The
+[integration guide](docs/INTEGRATION.md#settle-payments-the-app-never-saw-finish) shows
+the demo's guard.
 
 ## Run the demo
 

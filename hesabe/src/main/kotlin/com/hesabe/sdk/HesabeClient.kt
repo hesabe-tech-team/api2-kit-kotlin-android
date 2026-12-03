@@ -143,6 +143,10 @@ public class HesabeClient internal constructor(
      * Settles payments this device started and never saw the end of: the app was closed
      * during 3-D Secure, or the customer never came back from a banking app. Call it at
      * launch. Each payment is reported once it is paid, saved or failed.
+     *
+     * A payment whose checkout sheet Android brought back with the app is reported by
+     * that sheet as well. Act on a result once per token, and leave this call out while
+     * a sheet of yours is open.
      */
     public suspend fun recoverPayments(context: Context): List<PaymentResult> =
         recoverPayments(HesabePendingPayments.store(context))
