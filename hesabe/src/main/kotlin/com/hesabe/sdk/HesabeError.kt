@@ -16,8 +16,8 @@ public sealed class HesabeError(message: String) : Exception(message) {
         HesabeError("Could not reach Hesabe: $detail")
 
     /**
-     * Hesabe refused the session: it is malformed, already used, or from the other
-     * environment. Create a new one on your server.
+     * Hesabe refused the session: the value is not a session, or the session was
+     * already paid. Create a new one on your server.
      */
     public data class Rejected(val detail: String) :
         HesabeError("Hesabe did not accept the payment session: $detail")

@@ -218,8 +218,8 @@ Direct Method.
 Check: on the sandbox, pay with KNET test card `8888880000000001`, expiry `09/30`, PIN
 `1234`. The sheet shows "Payment complete" and returns `PaymentResult.Paid`. Then pay
 with `listOf(PaymentMethod.card)` and test card `5123450000000008`, expiry `01/39`,
-security code `100`. The card is paid in the form and the sheet returns
-`PaymentResult.Paid`.
+security code `100`. The sandbox shows a 3-D Secure emulator page: tap Submit. The card
+is paid in the form and the sheet returns `PaymentResult.Paid`.
 
 ### The seven results
 

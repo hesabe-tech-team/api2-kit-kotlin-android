@@ -665,6 +665,9 @@ payments the SDK's own sheet started.
 | Visa or Mastercard | `5123450000000008` | `01/39` | `100` | Paid |
 
 - KNET's sandbox page asks for the card, then shows a Confirm step.
+- After the card form's pay button the sandbox shows a 3-D Secure emulator page, "ACS
+  Emulator for 3DS V2". Its default result, "(Y) Authentication/Account Verification
+  Successful", goes on to the payment when you tap Submit (December 2026).
 - A sandbox session is paid on `sandbox.hesabe.com` only, and a production session on
   `api.hesabe.com` only.
 
