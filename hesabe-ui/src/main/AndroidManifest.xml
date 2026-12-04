@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!--
+            The checkout sheet. Not exported: only the app it is built into can start it.
+            It handles every change of configuration itself, because a new activity would
+            lose the payment page half-way through a payment.
+        -->
+        <activity
+            android:name=".HesabeCheckoutActivity"
+            android:configChanges="colorMode|density|fontScale|fontWeightAdjustment|grammaticalGender|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
+            android:exported="false"
+            android:theme="@style/HesabeCheckoutTheme"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+
+</manifest>
