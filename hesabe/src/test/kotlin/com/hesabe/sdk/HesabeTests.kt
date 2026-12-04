@@ -321,6 +321,23 @@ class HesabeTests {
         assertFalse(urls.matches("https://sandbox.hesabe.com/payment?data=9e5a"))
     }
 
+    @Test
+    fun testReturnURLsMatchAnAppsOwnSchemeAndNoLookAlike() {
+        val app = ReturnURLs("myshop://hesabe/return")
+        assertTrue(app.matches("myshop://hesabe/return?data=9e5a"))
+        assertTrue(app.matches("MYSHOP://HESABE/return/"))
+        assertFalse(app.matches("https://hesabe/return?data=9e5a"))
+        assertFalse(app.matches("myshop://hesabe/other"))
+
+        val noHost = ReturnURLs("myshop:/return")
+        assertTrue(noHost.matches("myshop:/return?data=9e5a"))
+
+        val web = ReturnURLs("https://example.com/return")
+        assertFalse(web.matches("https://example.com.example.net/return"))
+        assertFalse(web.matches("https://example.com:8443/return"))
+        assertFalse(web.matches("http://example.com/return"))
+    }
+
     // MARK: - Pending payments
 
     @Test
