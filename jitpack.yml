@@ -1,0 +1,6 @@
+# JitPack builds a tag the first time an app asks for it, with this file.
+# Only the two SDK modules are published. The demo app is not.
+jdk:
+  - openjdk21
+install:
+  - ./gradlew :hesabe:publishToMavenLocal :hesabe-ui:publishToMavenLocal -Pgroup=$GROUP.$ARTIFACT -Pversion=$VERSION

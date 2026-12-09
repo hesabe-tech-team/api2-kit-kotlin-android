@@ -1,2 +1,0 @@
-include ':app'
-rootProject.name='hesabe-payment-kotlin'
