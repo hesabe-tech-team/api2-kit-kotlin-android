@@ -71,9 +71,9 @@ public data class CheckoutDetails internal constructor(
      */
     public fun usesCardForm(method: PaymentMethod): Boolean {
         if (!method.isCard || directGateways.isEmpty()) return false
-        // Hesabe's name for American Express in this list has not been seen: no account
-        // the SDK was run against has it (December 2026). The names seen are capitals
-        // with underscores, as in `UNION_PAY`, so `AMEX` and `AMERICAN_EXPRESS` both count.
+        // Hesabe lists American Express as `AMEX` (sandbox, 14 December 2026). The other
+        // names seen are capitals with underscores, as in `UNION_PAY`, so a longer
+        // `AMERICAN_EXPRESS` counts too.
         return !method.isAmex || directCardSchemes.any { it.uppercase().startsWith("AM") }
     }
 
