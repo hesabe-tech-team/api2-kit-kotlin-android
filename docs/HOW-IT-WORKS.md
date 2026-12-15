@@ -417,13 +417,29 @@ Under `hesabe/src/main/kotlin/com/hesabe/sdk/` and
   built into a separate app that compiles against API 34 with Kotlin 2.2.10. Its debug
   build and, with the modules of commit `9ba5fe4`, its release build minified with R8
   each opened the method list and KNET's page and returned `Canceled`.
-- Not run: a physical device, a production account, an Android release older than 17, a
-  System WebView without profiles, American Express, a declined card, a banking app
+- Version `1.0.0`, as JitPack built it from the tag, was installed into a separate app
+  from `https://jitpack.io`, the way
+  [Step 1 of the integration guide](INTEGRATION.md#step-1-add-the-sdk) describes, and run
+  on an Android emulator (Android 16, API 36, System WebView 133) against the sandbox on
+  14 December 2026. The app writes the result it receives to the log, and Hesabe's
+  transaction enquiry was read for each payment:
+
+  | Run | What the SDK reported | What the enquiry said |
+  |---|---|---|
+  | KNET from the method list | `Paid` | `SUCCESSFUL` |
+  | American Express from the method list, test card `340000000002708` in the card form | `Paid` | `SUCCESSFUL`, `payment_type` `AMEX` |
+  | The same with test card `370000000000002`, which the test gateway declines | `Failed`, status `FAILED` | `FAILED`, `payment_type` `AMEX` |
+
+  American Express was turned on for the sandbox account on 13 December 2026. The card
+  form lists it as `AMEX`, so the sheet opens the form for it, and the form asked no 3-D
+  Secure question for either card.
+- Not run: a physical device, a production account, an Android release older than 16, a
+  System WebView without profiles, a Visa or Mastercard that is declined, a banking app
   taking over from KNET's page, a first page that fails to load, rotation with a payment
   open, and a screen reader.
 - Google Pay on Hesabe's Indirect Method page was tapped once in the sheet, on an earlier
   commit and the same emulator, which has no Google account. Google's sign-in page opened
   in place of Hesabe's page, and Cancel returned `Canceled`. No Google Pay payment has
   been made.
-- JitPack has not built this repository. It builds a tag the first time an app asks for
-  it.
+- JitPack has built the tag `1.0.0`, with both modules (read on 14 December 2026). It
+  builds a tag the first time an app asks for it.

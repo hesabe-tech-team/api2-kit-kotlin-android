@@ -34,10 +34,15 @@ mode, "Try again" with the connection off, and the SDK as published to a local M
 repository, built into a separate app compiled against API 34 and minified with R8.
 [What has been run](docs/HOW-IT-WORKS.md#what-has-been-run) has each run and its result.
 
-Not run: a physical device, a production account, an Android release older than 17, a
-System WebView without profiles, American Express, a declined card, and a banking app
-taking over from KNET's page. JitPack has not built this repository: it builds a tag the
-first time an app asks for it.
+On 14 December 2026 version `1.0.0`, as JitPack built it from the tag, was installed into
+a separate app and run on an Android emulator (Android 16, API 36, System WebView 133)
+against the sandbox: a KNET payment, an American Express payment in the card form, and an
+American Express card that the test gateway declines. What the app received and what
+Hesabe's transaction enquiry said agreed each time.
+
+Not run: a physical device, a production account, an Android release older than 16, a
+System WebView without profiles, a Visa or Mastercard that is declined, and a banking app
+taking over from KNET's page.
 
 ## What you need before starting
 
